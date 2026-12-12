@@ -1,0 +1,14 @@
+SYNTH.HEALTH
+Copyright 2026 SYNTH
+
+This product is part of the SYNTH.UNIVERSE project
+("Build your own mobile infrastructure").
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This software contains no third-party runtime dependencies
+(pure Node.js standard library). For the optional, off-by-default
+alert it invokes the external Android program `am` (activity
+manager) via `am broadcast`; the broadcast may be received by the
+user's own Tasker app. Neither is bundled, and both remain under
+their own licenses. See THIRD_PARTY_NOTICES.md.

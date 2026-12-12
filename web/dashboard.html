@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070d0c">
+<title>SYNTH.HEALTH</title>
+<link rel="stylesheet" href="/web/base.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="logo">S</div><div><h1>SYNTH.HEALTH</h1><div class="sub" id="ver">loading…</div></div>
+    <div class="live"><span class="dot" id="dot"></span><span id="liveTxt">live</span></div></div>
+
+  <div class="card" id="tokbar" style="display:none">
+    <b>Access token required</b> for mutating actions.
+    <input id="tokInput" placeholder="Paste token" autocomplete="off" style="margin-top:8px">
+    <button class="btn primary" id="tokSave" style="margin-top:8px;width:100%">Save token</button>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card">
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="sub" style="flex:1" id="runState">ready</div>
+      <button class="btn primary" id="run">▶ Check now</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sub" style="margin-bottom:8px">Checks</div>
+    <div id="list" class="empty">—</div>
+  </div>
+
+  <div class="card">
+    <div class="sub" style="margin-bottom:8px">Add check</div>
+    <label>Name</label>
+    <input id="aName" placeholder="e.g. control" autocomplete="off">
+    <label style="margin-top:8px">Health URL (127.0.0.1 endpoint)</label>
+    <input id="aUrl" placeholder="http://127.0.0.1:4900/api/v1/health" autocomplete="off">
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn ghost" id="add" style="flex:1">+ Add</button>
+      <button class="btn primary" id="save" style="flex:1">Save list</button>
+    </div>
+    <div class="sub" style="margin-top:8px">The defaults are the Universe health URLs. HTTP/HTTPS only, intended for local (127.0.0.1) endpoints.</div>
+  </div>
+
+  <div class="card">
+    <div class="sub" style="margin-bottom:8px">Alert (optional, mutating)</div>
+    <div class="warn" style="margin-bottom:10px">Default OFF. When active, a failed run fires an Android broadcast
+      (<code>am broadcast -a &lt;action&gt;</code>) for e.g. Tasker. No external services.</div>
+    <label style="display:flex;align-items:center;gap:10px;margin:0 0 10px">
+      <input type="checkbox" id="alEnabled" style="width:auto"> Enable alert
+    </label>
+    <label>Broadcast action</label>
+    <input id="alAction" placeholder="de.synth.claude.WATCHDOG" autocomplete="off">
+    <button class="btn" id="alSave" style="margin-top:10px;width:100%">Save alert setting</button>
+    <div class="sub" id="alInfo" style="margin-top:8px"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+var $=function(s){return document.getElementById(s)};
+var TOKEN=null;try{TOKEN=localStorage.getItem('synth_health_token')}catch(e){}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2800)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
+function hdr(){var h={'Content-Type':'application/json'};if(TOKEN)h['X-Synth-Token']=TOKEN;return h}
+function needTok(){if(!TOKEN){$('tokbar').style.display='block';toast('Token required');return true}return false}
+
+var CHECKS=[];          // locally editable list
+var loaded=false;       // populate fields/list from config only initially
+var lastResults={};     // name|url -> result
+
+function keyOf(c){return c.name+'|'+c.url}
+
+function renderList(){
+  var el=$('list');
+  if(!CHECKS.length){el.className='empty';el.innerHTML='No checks. Add one below.';return}
+  el.className='';
+  el.innerHTML=CHECKS.map(function(c,i){
+    var r=lastResults[keyOf(c)];
+    var badge, lat='';
+    if(r){ badge=r.ok?'<span class="badge b-ok">OK '+(r.status||'')+'</span>':'<span class="badge b-off" style="color:var(--red);background:#2a1414">FAIL '+(r.status||'')+'</span>';
+      lat='<span class="sub"> · '+r.latencyMs+' ms</span>'; }
+    else badge='<span class="badge b-warn">? not yet checked</span>';
+    return '<div style="padding:8px 0;border-bottom:1px solid var(--line)">'+
+      '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:14px">'+esc(c.name)+'</b>'+badge+
+      '<button class="btn ghost" style="padding:6px 10px;min-height:auto" onclick="rm('+i+')">✕</button></div>'+
+      '<div class="sub" style="word-break:break-all">'+esc(c.url)+lat+'</div></div>';
+  }).join('');
+}
+
+function render(d){
+  $('dot').classList.remove('bad');$('liveTxt').textContent='live';
+  $('ver').textContent='v'+(d.version||'?');
+  var sum=d.summary||{}, cf=d.config||{};
+  lastResults={};(d.results||[]).forEach(function(r){lastResults[r.name+'|'+r.url]=r});
+  if(!loaded){
+    CHECKS=(cf.checks||[]).map(function(c){return{name:c.name,url:c.url}});
+    $('alEnabled').checked=!!(cf.alert&&cf.alert.enabled);
+    $('alAction').value=(cf.alert&&cf.alert.action)||'de.synth.claude.WATCHDOG';
+    loaded=true;
+  }
+  $('kpis').innerHTML=
+    '<div class="kpi b"><small>Checks</small><b>'+(sum.total||0)+'</b></div>'+
+    '<div class="kpi g"><small>OK</small><b>'+(sum.ok||0)+'</b></div>'+
+    '<div class="kpi '+((sum.fail||0)>0?'r':'')+'"><small>FAIL</small><b>'+(sum.fail||0)+'</b></div>'+
+    '<div class="kpi"><small>Last run</small><b style="font-size:13px">'+(sum.lastRun?esc(sum.lastRun.slice(0,19).replace('T',' ')):'—')+'</b></div>';
+  $('runState').textContent=sum.running?'running …':(sum.lastRun?('last: '+sum.lastRun.slice(11,19)+' · '+(sum.fail||0)+' failed'):'ready — no run yet');
+  $('run').disabled=!!sum.running;
+  var la=d.lastAlert;
+  $('alInfo').textContent=la?('Last alert: '+la.ts.slice(0,19).replace('T',' ')+' → '+la.action+' ('+la.count+')'):'No alert fired yet.';
+  renderList();
+}
+function refresh(){fetch('/api/v1/status').then(function(r){return r.json()}).then(render).catch(function(){$('dot').classList.add('bad');$('liveTxt').textContent='offline'})}
+
+window.rm=function(i){CHECKS.splice(i,1);renderList();toast('Removed — don’t forget "Save list"')};
+$('add').onclick=function(){
+  var n=$('aName').value.trim(), u=$('aUrl').value.trim();
+  if(!n||!u){toast('Name and URL required');return}
+  if(!/^https?:\/\//i.test(u)){toast('URL must start with http:// or https://');return}
+  CHECKS.push({name:n,url:u});$('aName').value='';$('aUrl').value='';renderList();toast('Added — now save')
+};
+$('save').onclick=function(){
+  if(needTok())return;
+  fetch('/api/v1/checks',{method:'POST',headers:hdr(),body:JSON.stringify({checks:CHECKS})})
+    .then(function(r){return r.json()}).then(function(d){
+      if(d.ok){CHECKS=(d.checks||[]).map(function(c){return{name:c.name,url:c.url}});renderList();toast('Checks saved')}
+      else{toast(d.message||'Error');if(/token/i.test(d.message||''))$('tokbar').style.display='block'}
+    }).catch(function(){toast('Error')});
+};
+$('run').onclick=function(){
+  if(needTok())return;
+  $('run').disabled=true;$('runState').textContent='running …';
+  fetch('/api/v1/run',{method:'POST',headers:hdr()}).then(function(r){return r.json()}).then(function(d){
+    if(d.ok)toast('Checked: '+d.ran+' · '+d.fail+' failed');
+    else{toast(d.message||'Error');if(/token/i.test(d.message||''))$('tokbar').style.display='block'}
+    refresh();
+  }).catch(function(){toast('Error');refresh()});
+};
+$('alSave').onclick=function(){
+  if(needTok())return;
+  var body={enabled:$('alEnabled').checked, action:$('alAction').value.trim()||'de.synth.claude.WATCHDOG'};
+  fetch('/api/v1/alert',{method:'POST',headers:hdr(),body:JSON.stringify(body)})
+    .then(function(r){return r.json()}).then(function(d){
+      if(d.ok)toast('Alert setting saved ('+(d.alert.enabled?'ON':'OFF')+')');
+      else{toast(d.message||'Error');if(/token/i.test(d.message||''))$('tokbar').style.display='block'}
+    }).catch(function(){toast('Error')});
+};
+$('tokSave').onclick=function(){var v=$('tokInput').value.trim();if(!v)return;TOKEN=v;try{localStorage.setItem('synth_health_token',v)}catch(e){}$('tokbar').style.display='none';toast('Token saved')};
+if(!TOKEN)$('tokbar').style.display='block';
+refresh();setInterval(refresh,2500);
+</script>
+</body>
+</html>

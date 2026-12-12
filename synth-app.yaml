@@ -1,0 +1,17 @@
+schema: 1
+id: health
+name: SYNTH.HEALTH
+version: 0.1.0
+category: infrastructure
+runtime: termux
+standalone: true
+summary: Local watchdog over the universe health endpoints (HTTP GET, OK/FAIL + latency, history); optional, off-by-default Android broadcast alert (Tasker) via argv spawn.
+web: { bind: 127.0.0.1, default_port: 4914, health_path: /api/v1/health }
+dependencies:
+  node: ">=18"
+  npm_packages: []
+  external:
+    - { name: am, note: "Android activity manager; only for the optional alert (am broadcast), off by default" }
+    - { name: tasker, note: "optional, the user's own third-party app; receives the broadcast" }
+permissions: { android_storage: false, root: false }
+release: { status: beta, visibility: private, license: Apache-2.0 }

@@ -1,0 +1,16 @@
+{
+  "_comment": "Created by the setup wizard at ~/.config/synth/health/config.json (0600). Never commit a real token.",
+  "schema": "synth-health-config/1",
+  "port": 4914,
+  "bind": "127.0.0.1",
+  "token": "<generated-at-setup>",
+  "checks": [
+    { "name": "control", "url": "http://127.0.0.1:4900/api/v1/health" },
+    { "name": "gemini-gateway", "url": "http://127.0.0.1:4911/api/v1/health" },
+    { "name": "backup", "url": "http://127.0.0.1:4910/api/v1/health" }
+  ],
+  "timeoutMs": 2000,
+  "intervalSec": 0,
+  "historyLimit": 50,
+  "alert": { "enabled": false, "action": "de.synth.claude.WATCHDOG" }
+}
