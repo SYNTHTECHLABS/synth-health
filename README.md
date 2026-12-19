@@ -2,7 +2,7 @@
 
 # SYNTH.HEALTH
 
-**Project page:** [synthtechlabs.github.io/projects/health](https://synthtechlabs.github.io/projects/health/) · **All SYNTH.UNIVERSE tools:** [synthtechlabs.github.io](https://synthtechlabs.github.io/)
+**Project page:** [synthtechlabs.github.io/projects/health](https://synthtechlabs.github.io/projects/health/) · **All SYNTH.UNIVERSE tools:** [synthtechlabs.github.io](https://synthtechlabs.github.io/) · **Help:** [support](https://synthtechlabs.github.io/support/)
 
 **Watchdog over the SYNTH.UNIVERSE services** — checks local health endpoints, shows OK/FAIL + latency, and can optionally fire an Android broadcast (Tasker) on failure.
 
@@ -49,3 +49,15 @@ Open: continuous operation/interval on device, real Tasker alert, HTTPS targets,
 
 ## Limits
 A green `/health` only proves reachability, not the functional correctness of the service. The watchdog runs only while the process is running (mind Android background/dozing; autostart via Termux:Boot is opt-in). License: `pending`.
+
+<!-- credits -->
+## Credits
+
+SYNTH.HEALTH builds on the work of these projects. Thank you!
+
+- [Tasker](https://tasker.joaoapps.com/) — João Dias (joaomgcd)
+- [Termux](https://termux.dev/) — Termux contributors
+- [Node.js](https://nodejs.org/) — OpenJS Foundation
+
+All credits: [synthtechlabs.github.io/credits/](https://synthtechlabs.github.io/credits/). Names and logos belong to their owners; this project is independent and not affiliated with them.
+<!-- /credits -->
