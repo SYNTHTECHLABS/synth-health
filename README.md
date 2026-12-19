@@ -1,5 +1,7 @@
 # SYNTH.HEALTH
 
+**Project page:** [synthtechlabs.github.io/projects/health](https://synthtechlabs.github.io/projects/health/) · **All SYNTH.UNIVERSE tools:** [synthtechlabs.github.io](https://synthtechlabs.github.io/)
+
 **Watchdog over the SYNTH.UNIVERSE services** — checks local health endpoints, shows OK/FAIL + latency, and can optionally fire an Android broadcast (Tasker) on failure.
 
 > Part of **SYNTH.UNIVERSE** · Status: **BETA** — installed and set up through the SYNTH.CONTROL launcher on a Galaxy Fold 7 (Termux, Node 24); a real check run against the local Universe ports works (up = OK, down = FAIL). Not yet field-tested over days. Screenshots to follow.
