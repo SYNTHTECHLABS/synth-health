@@ -17,7 +17,7 @@ const { spawn } = require('child_process');
 const path = require('path');
 const kit = require('./synth-kit');
 
-const app = kit.create({ slug: 'health', name: 'SYNTH.HEALTH', version: '0.1.0', defaultPort: 4914, webDir: path.join(__dirname, '..', 'web') });
+const app = kit.create({ slug: 'health', name: 'SYNTH.HEALTH', version: '0.1.1', defaultPort: 4914, webDir: path.join(__dirname, '..', 'web') });
 
 // Sensible default checks = health URLs of the Universe apps (editable).
 const DEFAULT_CHECKS = [
