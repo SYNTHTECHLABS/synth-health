@@ -6,7 +6,7 @@
 
 **Watchdog over the SYNTH.UNIVERSE services** — checks local health endpoints, shows OK/FAIL + latency, and can optionally fire an Android broadcast (Tasker) on failure.
 
-> Part of **SYNTH.UNIVERSE** · Status: **BETA** — installed and set up through the SYNTH.CONTROL launcher on a Galaxy Fold 7 (Termux, Node 24); a real check run against the local Universe ports works (up = OK, down = FAIL). Not yet field-tested over days. Screenshots to follow.
+> Part of **SYNTH.UNIVERSE** · Status: **ALPHA** — installed and set up through the SYNTH.CONTROL launcher on a Galaxy Fold 7 (Termux, Node 24); a real check run against the local Universe ports works (up = OK, down = FAIL). Not yet field-tested over days. Screenshots to follow.
 
 ## Principle
 - The config holds a list of checks `[{name, url}]`. The defaults are the health URLs of the Universe apps: `control` (4900), `gemini-gateway` (4911), `backup` (4910) — freely editable.

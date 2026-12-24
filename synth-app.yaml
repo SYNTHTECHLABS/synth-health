@@ -14,4 +14,4 @@ dependencies:
     - { name: am, note: "Android activity manager; only for the optional alert (am broadcast), off by default" }
     - { name: tasker, note: "optional, the user's own third-party app; receives the broadcast" }
 permissions: { android_storage: false, root: false }
-release: { status: beta, visibility: private, license: Apache-2.0 }
+release: { status: alpha, visibility: private, license: Apache-2.0 }
